@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   workflow_dispatch:      # run it by hand from the Actions tab
   push:
-    branches: [main]
+    branches: [main, android]
 
 jobs:
   build:
