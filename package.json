@@ -1,0 +1,20 @@
+{
+  "name": "pnw-roadwatch-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android app wrapper (Capacitor) for PNW RoadWatch",
+  "scripts": {
+    "vendor": "node scripts/vendor.js",
+    "sync": "npm run vendor && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/core": "^8.6.2",
+    "@turf/turf": "^6.5.0",
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.2"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "appId": "com.roadwatch.pnw",
+  "appName": "PNW RoadWatch",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "diogee23.github.io"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

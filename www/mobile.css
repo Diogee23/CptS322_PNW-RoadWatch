@@ -1,0 +1,90 @@
+/*
+ * Mobile / Android app adaptations for PNW RoadWatch.
+ * Loaded AFTER style.css, roadwatch-map.css and directions.css so it can override them.
+ * The desktop layout is untouched: everything below either applies to all sizes in a
+ * harmless way (safe areas, tap highlight) or lives inside the max-width: 800px query.
+ */
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    -webkit-tap-highlight-color: transparent;
+    /* keep the end of the page clear of the Android navigation bar */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/*
+ * Edge-to-edge: on Android 15+ the app draws under the status bar and navigation bar.
+ * These fixed navy strips sit behind the system bars (and are 0px tall where there is no inset),
+ * so the light status/navigation icons stay readable however far the page is scrolled.
+ */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    z-index: 5000;               /* above Leaflet's panes and controls (up to ~1100) */
+    background: #17364b;
+    pointer-events: none;
+}
+body::before { top: 0; height: env(safe-area-inset-top, 0px); }
+body::after { bottom: 0; height: env(safe-area-inset-bottom, 0px); }
+
+/* Header: clear the status bar / camera cutout and the side insets (landscape) */
+.header {
+    padding-top: calc(22px + env(safe-area-inset-top, 0px));
+    padding-left: max(clamp(20px, 4vw, 56px), env(safe-area-inset-left, 0px));
+    padding-right: max(clamp(20px, 4vw, 56px), env(safe-area-inset-right, 0px));
+}
+
+/* Banners: let them size to their text instead of wrapping inside half the map width */
+.map-banner { width: max-content; max-width: calc(100% - 100px); box-sizing: border-box; }
+.map-banner.geo-msg { max-width: calc(100% - 80px); }
+
+/* Google's autocomplete box should stay light even if the phone is in dark mode */
+gmp-place-autocomplete { color-scheme: light; }
+
+@media (max-width: 800px) {
+    .header { padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-bottom: 14px; }
+    #headerTitle h1 { font-size: 1.45rem; }
+    #headerTitle h3 { margin-top: 4px; font-size: 0.85rem; line-height: 1.3; }
+
+    #homeMainContents {
+        padding: 12px max(12px, env(safe-area-inset-left, 0px)) 16px max(12px, env(safe-area-inset-right, 0px));
+        gap: 14px;
+    }
+
+    /* Map takes most of the first screen; directions sit below and the whole page scrolls */
+    #mapViewContainer {
+        flex: none;
+        width: 100%;
+        height: 62vh;            /* fallback */
+        height: 62dvh;
+        min-height: 340px;
+        max-height: 620px;
+    }
+
+    /* No inner scroll box on a phone: let the page scroll instead of nesting scroll areas */
+    #directionsServiceContainer {
+        flex: none;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 16px;
+    }
+    #directionsPanel { overflow: visible; flex: none; }
+
+    /* Bigger touch targets */
+    #directionsForm button { min-height: 46px; padding: 0 20px; }
+    .dir-save { min-height: 44px; }
+    .dir-steps li { padding: 12px 6px; }
+    .dir-filter input { width: 20px; height: 20px; }
+
+    .leaflet-touch .leaflet-bar a { width: 38px; height: 38px; line-height: 38px; }
+    .locate-btn { top: 100px; width: 42px; height: 42px; font-size: 22px; }
+
+    .alert-popup h3 { font-size: 16px; }
+    .alert-popup p { font-size: 14px; }
+    .alert-popup dl { font-size: 13px; }
+}
