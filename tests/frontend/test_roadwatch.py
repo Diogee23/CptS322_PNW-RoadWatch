@@ -43,18 +43,21 @@ def test_page_loads_with_map(page):
     assert page.find_element(By.CSS_SELECTOR, ".leaflet-control-zoom").is_displayed()
 
 
-def wait_for_zoom_animation(driver):
-    wait_for(driver, lambda d: "leaflet-zoom-anim" not in
-             d.find_element(By.ID, "mapViewContainer").get_attribute("class"))
+def click_zoom_button(driver, selector):
+    """Click a zoom button and wait until Leaflet reports the zoom (and its animation) is finished."""
+    driver.execute_script(
+        "window.__zoomEnded = false;"
+        "window.roadwatchMap.map.once('zoomend', function () { window.__zoomEnded = true; });")
+    driver.find_element(By.CSS_SELECTOR, selector).click()
+    wait_for(driver, lambda d: d.execute_script("return window.__zoomEnded;"))
 
 
 def test_zoom_in_and_out_buttons(page):
     start = map_zoom(page)
-    page.find_element(By.CSS_SELECTOR, ".leaflet-control-zoom-in").click()
-    wait_for(page, lambda d: map_zoom(d) == start + 1)
-    wait_for_zoom_animation(page)
-    page.find_element(By.CSS_SELECTOR, ".leaflet-control-zoom-out").click()
-    wait_for(page, lambda d: map_zoom(d) == start)
+    click_zoom_button(page, ".leaflet-control-zoom-in")
+    assert map_zoom(page) == start + 1
+    click_zoom_button(page, ".leaflet-control-zoom-out")
+    assert map_zoom(page) == start
 
 
 def test_cannot_zoom_out_past_minimum(page):
