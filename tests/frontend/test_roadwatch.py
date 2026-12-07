@@ -303,6 +303,7 @@ def choose_place(driver, index, text):
     ActionChains(driver).send_keys(Keys.ARROW_DOWN).pause(0.3).send_keys(Keys.ENTER).perform()
 
 
+@pytest.mark.live
 @live
 def test_live_route_pullman_to_seattle(driver, base_url):
     driver.get(base_url)
@@ -314,6 +315,7 @@ def test_live_route_pullman_to_seattle(driver, base_url):
     assert "hr" in summary.text and "mi" in summary.text
 
 
+@pytest.mark.live
 @live
 def test_live_destination_outside_region_is_rejected(driver, base_url):
     driver.get(base_url)
