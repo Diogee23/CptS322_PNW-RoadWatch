@@ -5,7 +5,6 @@ routes through the page's own JS classes, and never touch the Google API.
 Tests marked `live` use the real Google Places + Routes APIs and only run with RUN_LIVE=1.
 """
 import os
-import time
 from datetime import datetime, timezone
 
 import pytest
@@ -304,16 +303,31 @@ def choose_place(driver, index, text):
     ActionChains(driver).send_keys(Keys.ARROW_DOWN).pause(0.3).send_keys(Keys.ENTER).perform()
 
 
+def submit_directions(driver, timeout=30):
+    """Click 'Get directions', retrying until the app has both places and shows a real result.
+
+    Choosing an autocomplete suggestion loads the place details asynchronously, so an early
+    click gets "Please enter ...". Returns the directions panel text once a result appears.
+    """
+    def attempt(d):
+        panel = d.find_element(By.ID, "directionsPanel").text
+        if not panel or panel.startswith("Please enter"):
+            d.find_element(By.ID, "getDirectionsBtn").click()
+            return False
+        return False if panel == "Finding route..." else panel
+
+    return WebDriverWait(driver, timeout, poll_frequency=1).until(attempt)
+
+
 @pytest.mark.live
 @live
 def test_live_route_pullman_to_seattle(driver, base_url):
     driver.get(base_url)
     choose_place(driver, 0, "Pullman, WA")
     choose_place(driver, 1, "Seattle, WA")
-    driver.find_element(By.ID, "getDirectionsBtn").click()
-    summary = WebDriverWait(driver, 20).until(
-        EC.visibility_of_element_located((By.CSS_SELECTOR, ".dir-summary")))
-    assert "hr" in summary.text and "mi" in summary.text
+    submit_directions(driver)
+    summary = driver.find_element(By.CSS_SELECTOR, ".dir-summary").text
+    assert "hr" in summary and "mi" in summary
 
 
 @pytest.mark.live
@@ -322,8 +336,5 @@ def test_live_destination_outside_region_is_rejected(driver, base_url):
     driver.get(base_url)
     choose_place(driver, 0, "Pullman, WA")
     choose_place(driver, 1, "Vancouver, BC, Canada")
-    time.sleep(5)
-    driver.find_element(By.ID, "getDirectionsBtn").click()
-    status = WebDriverWait(driver, 20).until(
-        EC.visibility_of_element_located((By.CSS_SELECTOR, ".dir-status.error")))
-    assert "outside" in status.text.lower()
+    text = submit_directions(driver)
+    assert "outside" in text.lower()
