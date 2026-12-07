@@ -43,10 +43,16 @@ def test_page_loads_with_map(page):
     assert page.find_element(By.CSS_SELECTOR, ".leaflet-control-zoom").is_displayed()
 
 
+def wait_for_zoom_animation(driver):
+    wait_for(driver, lambda d: "leaflet-zoom-anim" not in
+             d.find_element(By.ID, "mapViewContainer").get_attribute("class"))
+
+
 def test_zoom_in_and_out_buttons(page):
     start = map_zoom(page)
     page.find_element(By.CSS_SELECTOR, ".leaflet-control-zoom-in").click()
     wait_for(page, lambda d: map_zoom(d) == start + 1)
+    wait_for_zoom_animation(page)
     page.find_element(By.CSS_SELECTOR, ".leaflet-control-zoom-out").click()
     wait_for(page, lambda d: map_zoom(d) == start)
 
