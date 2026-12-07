@@ -1,0 +1,50 @@
+name: Frontend (Selenium) tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_live:
+        description: "Also run live Google API tests against the deployed site"
+        type: boolean
+        default: false
+
+jobs:
+  selenium:
+    runs-on: ubuntu-latest 
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-test.txt
+
+      - run: pip install -r requirements-test.txt
+
+      - name: Start local web server
+        run: |
+          python -m http.server 8000 &
+          for i in $(seq 1 20); do
+            curl -sf http://localhost:8000/ > /dev/null && exit 0
+            sleep 0.5
+          done
+          echo "Web server did not start" && exit 1
+
+      - name: Run frontend tests (deterministic)
+        env:
+          HEADLESS: "1"
+          ROADWATCH_URL: http://localhost:8000/
+        run: python -m pytest tests/frontend -v -m "not live"
+
+      - name: Run live Google API tests against GitHub Pages
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_live }}
+        env:
+          HEADLESS: "1"
+          RUN_LIVE: "1"
+          ROADWATCH_URL: https://diogee23.github.io/CptS322_PNW-RoadWatch/
+        run: python -m pytest tests/frontend -v -m live
